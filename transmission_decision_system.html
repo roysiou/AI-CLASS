@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮帶與鏈條傳動 IPO 決策系統</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 650px;
+            background: #ffffff;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin-bottom: 30px;
+        }
+        .question-group {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid #3498db;
+        }
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .options {
+            display: flex;
+            gap: 15px;
+        }
+        label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 25px;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+        #result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        .success { background-color: #e8f8f5; border: 1px solid #2ecc71; color: #27ae60; }
+        .warning { background-color: #fef9e7; border: 1px solid #f1c40f; color: #d4ac0d; }
+        .info { background-color: #ebf5fb; border: 1px solid #3498db; color: #2980b9; }
+        .result-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .details {
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ 皮帶傳動與鏈條傳動</h1>
+        <div class="subtitle">互動式 IPO 決策評估系統</div>
+        
+        <div class="question-group">
+            <div class="question-title">1. 負載需求是否較大 / 重載？</div>
+            <div class="options">
+                <label><input type="radio" name="load" value="true"> 是 (重載)</label>
+                <label><input type="radio" name="load" value="false" checked> 否 (輕中載)</label>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <div class="question-title">2. 是否要求低噪音、運轉平順？</div>
+            <div class="options">
+                <label><input type="radio" name="noise" value="true"> 是 (低噪音)</label>
+                <label><input type="radio" name="noise" value="false" checked> 否</label>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <div class="question-title">3. 精度要求是否較高 (不允許打滑)？</div>
+            <div class="options">
+                <label><input type="radio" name="precision" value="true"> 是 (高精度)</label>
+                <label><input type="radio" name="precision" value="false" checked> 否</label>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <div class="question-title">4. 工作環境是否惡劣 (如高溫、多塵)？</div>
+            <div class="options">
+                <label><input type="radio" name="env" value="true"> 是 (惡劣環境)</label>
+                <label><input type="radio" name="env" value="false" checked> 否 (一般環境)</label>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <div class="question-title">5. 是否希望免潤滑、維護簡單？</div>
+            <div class="options">
+                <label><input type="radio" name="maintenance" value="true"> 是 (免潤滑)</label>
+                <label><input type="radio" name="maintenance" value="false" checked> 否 (可維護)</label>
+            </div>
+        </div>
+
+        <div class="question-group">
+            <div class="question-title">6. 成本預算限制？</div>
+            <div class="options">
+                <label><input type="radio" name="budget" value="true"> 是 (低成本優先)</label>
+                <label><input type="radio" name="budget" value="false" checked> 否 (預算充足)</label>
+            </div>
+        </div>
+
+        <button onclick="calculateDecision()">🎯 開始進行決策分析</button>
+
+        <div id="result">
+            <div class="result-title" id="res-title"></div>
+            <div id="res-scores" style="font-weight: bold; margin-bottom: 10px;"></div>
+            <div class="details" id="res-details"></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateDecision() {
+            let load_heavy = document.querySelector('input[name="load"]:checked').value === "true";
+            let low_noise = document.querySelector('input[name="noise"]:checked').value === "true";
+            let high_precision = document.querySelector('input[name="precision"]:checked').value === "true";
+            let harsh_env = document.querySelector('input[name="env"]:checked').value === "true";
+            let low_maintenance = document.querySelector('input[name="maintenance"]:checked').value === "true";
+            let low_budget = document.querySelector('input[name="budget"]:checked').value === "true";
+
+            let belt_score = 0;
+            let chain_score = 0;
+
+            if (load_heavy) { chain_score += 2; } else { belt_score += 1; }
+            if (low_noise) { belt_score += 2; } else { chain_score += 1; }
+            if (high_precision) { chain_score += 2; } else { belt_score += 1; }
+            if (harsh_env) { chain_score += 1.5; } else { belt_score += 0.5; }
+            if (low_maintenance) { belt_score += 1.5; } else { chain_score += 0.5; }
+            if (low_budget) { belt_score += 1.5; } else { chain_score += 0.5; }
+
+            let resultDiv = document.getElementById('result');
+            let resTitle = document.getElementById('res-title');
+            let resScores = document.getElementById('res-scores');
+            let resDetails = document.getElementById('res-details');
+
+            resultDiv.style.display = 'block';
+            resScores.innerText = `皮帶傳動得分: ${belt_score} 分 | 鏈條傳動得分: ${chain_score} 分`;
+
+            if (belt_score > chain_score) {
+                resultDiv.className = 'success';
+                resTitle.innerText = "🎉 推薦決策：建議選擇「皮帶傳動」";
+                resDetails.innerHTML = `
+                    <strong>💡 選擇原因與注意事項：</strong><br>
+                    <ul>
+                        <li><strong>優點</strong>：運轉平穩、噪音低、具緩衝吸震能力、不需潤滑維護，且整體建置成本較具優勢。</li>
+                        <li><strong>注意事項</strong>：在高負載下可能會有打滑現象，需定期檢查張緊度，且不適合高溫或多油污環境。</li>
+                    </ul>`;
+            } else if (chain_score > belt_score) {
+                resultDiv.className = 'warning';
+                resTitle.innerText = "🎉 推薦決策：建議選擇「鏈條傳動」";
+                resDetails.innerHTML = `
+                    <strong>💡 選擇原因與注意事項：</strong><br>
+                    <ul>
+                        <li><strong>優點</strong>：不易打滑、傳動比精確穩定、適合較大負載及惡劣環境，雖初期建置成本較高但耐用度好。</li>
+                        <li><strong>注意事項</strong>：運轉時噪音較大，需注意定期潤滑與鏈條磨損保養。</li>
+                    </ul>`;
+            } else {
+                resultDiv.className = 'info';
+                resTitle.innerText = "🎉 推薦決策：兩者得分相同，皆可選擇！";
+                resDetails.innerHTML = `<strong>💡 建議可進一步考量安裝空間大小或是高速運轉需求來進行取捨。</strong>`;
+            }
+        }
+    </script>
+</body>
+</html>
